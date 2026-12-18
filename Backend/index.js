@@ -3,20 +3,50 @@ import dotenv from "dotenv";
 dotenv.config();
 import cors from "cors";
 import cookieparser from "cookie-parser";
-import mongoose from "mongoose";
 import Databaseconnect from "./config/db.js";
 import auth from "./routes/Auth.js";
 import sabdata from "./routes/User.js";
 import websiteRoutes from "./routes/website.js";
 
+const normalizeOrigin = (url) => (url || "").trim().replace(/\/+$/, "");
+
+const buildAllowedOrigins = () => {
+  const configured = (process.env.FRONTEND_URL || "")
+    .split(",")
+    .map(normalizeOrigin)
+    .filter(Boolean);
+
+  const localOrigins =
+    process.env.NODE_ENV === "production"
+      ? []
+      : ["http://localhost:5173", "http://localhost:3000"];
+
+  return new Set([...localOrigins, ...configured]);
+};
+
+const allowedOrigins = buildAllowedOrigins();
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow non-browser requests without an Origin header (e.g., server health checks)
+    if (!origin) {
+      return callback(null, true);
+    }
+    if (allowedOrigins.has(normalizeOrigin(origin))) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 204,
+};
+
 const app = express();
+app.set("trust proxy", 1);
+app.use(cors(corsOptions));
 app.use(express.json());
-app.use(
-  cors({
-    origin: "http://localhost:5173",
-    credentials: true,
-  }),
-);
 app.use(cookieparser());
 
 app.use("/auth", auth);

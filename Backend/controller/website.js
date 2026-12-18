@@ -393,7 +393,8 @@ export const deploywebsite = async (req, res) => {
     }
 
     singlewebsite.deployed = true;
-    singlewebsite.deployUrl = `${process.env.FRONTEND_URL}/site/${singlewebsite.slug}`;
+    const frontendBase = (process.env.FRONTEND_URL || "").trim().replace(/\/+$/, "");
+    singlewebsite.deployUrl = `${frontendBase}/site/${singlewebsite.slug}`;
     await singlewebsite.save();
 
     return res.status(200).json({ url: singlewebsite.deployUrl });

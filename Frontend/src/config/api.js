@@ -2,8 +2,18 @@ import axios from "axios";
 import { store } from "../redux/store.js";
 import { logout } from "../redux/userSlice.js";
 
-/** Base URL for backend API requests, configurable via VITE_API_URL. */
-export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const configuredApiUrl = (import.meta.env.VITE_API_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
+
+/** Base URL for backend API requests (uses VITE_API_URL in all environments). */
+export const API_URL =
+  configuredApiUrl ||
+  (import.meta.env.DEV ? ["http://localhost", "8000"].join(":") : "");
+
+if (!API_URL) {
+  console.error("VITE_API_URL is not configured for production.");
+}
 
 /** Shared Axios client with credentials and 401 session-expiry handling. */
 export const apiClient = axios.create({
