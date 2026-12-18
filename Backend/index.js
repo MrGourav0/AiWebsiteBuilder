@@ -8,6 +8,8 @@ import auth from "./routes/Auth.js";
 import sabdata from "./routes/User.js";
 import websiteRoutes from "./routes/website.js";
 
+const PRODUCTION_FRONTEND_URL = "https://ai-website-builder-coral-two.vercel.app";
+
 const normalizeOrigin = (url) => (url || "").trim().replace(/\/+$/, "");
 
 const buildAllowedOrigins = () => {
@@ -21,14 +23,18 @@ const buildAllowedOrigins = () => {
       ? []
       : ["http://localhost:5173", "http://localhost:3000"];
 
-  return new Set([...localOrigins, ...configured]);
+  return new Set([
+    ...localOrigins,
+    PRODUCTION_FRONTEND_URL,
+    ...configured,
+  ]);
 };
 
 const allowedOrigins = buildAllowedOrigins();
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow non-browser requests without an Origin header (e.g., server health checks)
+    // Allow non-browser requests without an Origin header (e.g., Render health checks, curl)
     if (!origin) {
       return callback(null, true);
     }
@@ -49,9 +55,31 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(cookieparser());
 
+app.get("/", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    service: "AI Website Builder API",
+  });
+});
+
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    uptime: Math.floor(process.uptime()),
+  });
+});
+
 app.use("/auth", auth);
 app.use("/user", sabdata);
 app.use("/website", websiteRoutes);
+
+app.use((err, req, res, next) => {
+  console.error("Unhandled server error:", err?.message || err);
+  res.status(err?.status || 500).json({
+    message: "Internal server error",
+    success: false,
+  });
+});
 
 const PORT = process.env.PORT || 8000;
 

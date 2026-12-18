@@ -7,7 +7,7 @@ import { auth, provider } from "../firebase.jsx";
 import { signInWithPopup } from "firebase/auth";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../redux/userSlice.js";
-import { apiClient } from "../config/api.js";
+import { apiClient, getApiErrorMessage } from "../config/api.js";
 
 function Login({ open, closelogin, setopenlogin }) {
   const dispatch = useDispatch();
@@ -34,9 +34,11 @@ function Login({ open, closelogin, setopenlogin }) {
       const message =
         code === "auth/configuration-not-found"
           ? "Firebase Authentication is not enabled yet in Firebase Console."
-          : error?.response?.data?.message ||
-            error?.message ||
-            "Google sign-in failed";
+          : error?.response
+            ? getApiErrorMessage(error, "Google sign-in failed")
+            : error?.code?.startsWith("auth/")
+              ? error?.message || "Google sign-in failed"
+              : getApiErrorMessage(error, "Google sign-in failed");
       setAuthError(message);
       console.error("Login error:", error);
     } finally {

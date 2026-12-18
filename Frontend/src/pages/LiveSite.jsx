@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { BiSolidLeftArrowSquare } from "react-icons/bi";
 import { LuCheck, LuCopy, LuGlobe } from "react-icons/lu";
-import { apiClient } from "../config/api.js";
+import { apiClient, getApiErrorMessage } from "../config/api.js";
 
 function LiveSite() {
   const { id } = useParams();
@@ -21,7 +21,7 @@ function LiveSite() {
         setHtml(res.data.latestcode);
       } catch (err) {
         setError(
-          err?.response?.data?.message || "Website Not Found or Error Loading",
+          getApiErrorMessage(err, "Website Not Found or Error Loading"),
         );
       } finally {
         setLoading(false);

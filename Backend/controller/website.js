@@ -393,7 +393,11 @@ export const deploywebsite = async (req, res) => {
     }
 
     singlewebsite.deployed = true;
-    const frontendBase = (process.env.FRONTEND_URL || "").trim().replace(/\/+$/, "");
+    const frontendBase = (
+      process.env.FRONTEND_URL || "https://ai-website-builder-coral-two.vercel.app"
+    )
+      .trim()
+      .replace(/\/+$/, "");
     singlewebsite.deployUrl = `${frontendBase}/site/${singlewebsite.slug}`;
     await singlewebsite.save();
 

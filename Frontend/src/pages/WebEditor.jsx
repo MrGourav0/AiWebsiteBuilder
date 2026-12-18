@@ -18,7 +18,7 @@ import {
 } from "react-icons/lu";
 import Editor from "@monaco-editor/react";
 import { useDispatch, useSelector } from "react-redux";
-import { apiClient } from "../config/api.js";
+import { apiClient, getApiErrorMessage } from "../config/api.js";
 import { setUserData } from "../redux/userSlice.js";
 
 const VIEWPORT_WIDTHS = {
@@ -74,9 +74,7 @@ function WebEditor() {
         );
       }
     } catch (error) {
-      setActionError(
-        error?.response?.data?.message || "Failed to update website.",
-      );
+      setActionError(getApiErrorMessage(error, "Failed to update website."));
     } finally {
       setLoading(false);
     }
@@ -94,9 +92,7 @@ function WebEditor() {
         window.open(res.data.url, "_blank", "noopener,noreferrer");
       }
     } catch (error) {
-      setActionError(
-        error?.response?.data?.message || "Failed to deploy website.",
-      );
+      setActionError(getApiErrorMessage(error, "Failed to deploy website."));
     } finally {
       setDeploying(false);
     }
@@ -110,9 +106,7 @@ function WebEditor() {
         setCode(res.data.latestcode);
         setMessage(res.data.converasation || []);
       } catch (fetchErr) {
-        setError(
-          fetchErr?.response?.data?.message || "Error loading website",
-        );
+        setError(getApiErrorMessage(fetchErr, "Error loading website"));
       }
     };
 

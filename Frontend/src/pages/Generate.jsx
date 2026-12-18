@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { LuCoins, LuSparkles, LuWand } from "react-icons/lu";
 import Navbar from "../components/Navbar.jsx";
-import { apiClient } from "../config/api.js";
+import { apiClient, getApiErrorMessage } from "../config/api.js";
 import { setUserData } from "../redux/userSlice.js";
 
 const SAMPLE_PROMPTS = [
@@ -83,9 +83,10 @@ function Generate() {
       }, 600);
     } catch (error) {
       if (timerRef.current) clearInterval(timerRef.current);
-      const msg =
-        error?.response?.data?.message ||
-        "Failed to generate website. Please try again.";
+      const msg = getApiErrorMessage(
+        error,
+        "Failed to generate website. Please try again.",
+      );
       setErrorMessage(msg);
       setIsGenerating(false);
       setProgress(0);
