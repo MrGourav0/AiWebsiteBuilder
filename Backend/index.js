@@ -23,13 +23,13 @@ app.use("/auth", auth);
 app.use("/user", sabdata);
 app.use("/website", websiteRoutes);
 
-const PORT = process.env.PORT || 7000;
+const PORT = process.env.PORT || 8000;
 
 const startServer = async () => {
   try {
     await Databaseconnect();
-    app.listen(PORT, () => {
-      console.log(`Server listening on http://localhost:${PORT}`);
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server listening on http://0.0.0.0:${PORT}`);
     });
   } catch (error) {
     console.error("Failed to start server due to database connection failure.");
