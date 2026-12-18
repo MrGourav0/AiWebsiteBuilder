@@ -1,207 +1,159 @@
-import React from "react";
 import { motion } from "framer-motion";
-import { BiSolidLeftArrowSquare } from "react-icons/bi";
+import { LuCheck, LuCoins, LuSparkles } from "react-icons/lu";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar.jsx";
 
 function Pricing() {
   const navigate = useNavigate();
+  const userData = useSelector((state) => state.user.userData);
 
-  const planes = [
+  const plans = [
     {
       id: 1,
       name: "Free",
       price: 0,
-      credits: 100,
-      description: "Basic plan suitable for starters with limited features.",
+      credits: 500,
+      description: "Great for exploring AI website generation and live editing.",
       features: [
-        "Access to basic tools",
-        "Single project",
-        "100MB storage",
-        "Community support",
-        "Basic analytics",
-        "Limited customizations",
+        "500 starter credits included",
+        "AI HTML/CSS/JS site generation",
+        "Interactive AI modification chat",
+        "Embedded Monaco code editor",
+        "Slug-based live preview",
       ],
       popular: false,
-      buttons: { getStarted: "Get Started", upgrade: "Upgrade to Pro" },
+      cta: userData ? "Go to Dashboard" : "Get Started Free",
     },
     {
       id: 2,
       name: "Pro",
       price: 49,
-      credits: 400,
+      credits: 1500,
       description:
-        "Advanced plan for professionals with more storage and features.",
+        "Built for creators and freelancers shipping multiple client sites.",
       features: [
-        "Access to all tools",
-        "5 projects",
-        "5GB storage",
-        "Priority support",
-        "Advanced analytics",
-        "Custom branding",
-        "Export in high quality",
+        "1,500 generation credits",
+        "30 full site generations or 60 edits",
+        "Full-screen & responsive previews",
+        "Monaco editor formatting & code view",
+        "Priority workspace workflow",
       ],
       popular: true,
-      buttons: { getStarted: "Get Started", upgrade: "Upgrade to Enterprise" },
+      cta: "Coming Soon",
     },
     {
       id: 3,
       name: "Enterprise",
       price: 149,
-      credits: 1400,
+      credits: 5000,
       description:
-        "Complete solution for businesses with unlimited projects and premium support.",
+        "High-volume credit pack for agencies and product teams.",
       features: [
-        "Unlimited tools access",
-        "Unlimited projects",
-        "50GB storage",
-        "24/7 dedicated support",
-        "Advanced team collaboration",
-        "Priority updates and features",
-        "Custom integrations",
-        "Custom templates",
-        "Analytics dashboard",
-        "Multi-user access",
-        "White-label solutions",
-        "Dedicated account manager",
-        "High-level security and compliance",
+        "5,000 generation credits",
+        "100 full site generations or 200 edits",
+        "Unlimited stored projects",
+        "Custom deployment workflows",
+        "Dedicated support channel",
       ],
-      popular: true,
-      buttons: { getStarted: "Get Started", upgrade: null },
+      popular: false,
+      cta: "Contact Maintainer",
     },
   ];
 
+  const handlePlanClick = (planId) => {
+    if (planId === 1) {
+      navigate(userData ? "/dashbord" : "/");
+      return;
+    }
+    navigate(userData ? "/generate" : "/");
+  };
+
   return (
-    <div className="bg-gray-900 text-white min-h-screen py-12 px-4">
-      <motion.div
-        initial={{ y: -30, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="w-full border-b border-white/10 mb-8"
-      >
-        <div
-          className="max-w-6xl mx-auto flex items-center gap-2 cursor-pointer px-4 py-3"
-          onClick={() => navigate("/dashbord")}
-        >
-          <BiSolidLeftArrowSquare
-            size={24}
-            className="hover:text-gray-400 transition"
-          />
-          <span className="text-lg font-semibold cursor-pointer">
-            Back to Dashboard
-          </span>
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 relative overflow-x-hidden">
+      <div className="pointer-events-none fixed inset-0 bg-grid-subtle opacity-40" />
+      <div className="pointer-events-none fixed -top-36 left-1/2 -translate-x-1/2 h-96 w-[640px] rounded-full bg-indigo-600/15 blur-[120px]" />
+
+      <Navbar
+        backTo={userData ? "/dashbord" : "/"}
+        backLabel={userData ? "Back to Dashboard" : "Back to Home"}
+      />
+
+      <main className="relative z-10 max-w-6xl mx-auto px-5 py-16">
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-300 mb-4">
+            <LuSparkles size={14} />
+            Simple Credit-Based Plans
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+            Transparent Pricing
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-zinc-400">
+            Start with 500 free credits upon Google sign-in. Generate sites for
+            50 credits and refine them for 25 credits.
+          </p>
         </div>
-      </motion.div>
 
-      <div className="text-center mb-10">
-        <h1 className="text-3xl md:text-4xl font-bold mb-2">
-          Transparent Pricing
-        </h1>
-        <p className="text-gray-400 text-sm md:text-base">
-          Buy Credit once, Build anytime
-        </p>
-      </div>
+        <div className="grid md:grid-cols-3 gap-6 items-stretch">
+          {plans.map((plan, index) => (
+            <motion.div
+              key={plan.id}
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: index * 0.08, duration: 0.4 }}
+              className={`relative flex flex-col rounded-2xl p-7 backdrop-blur-xl transition ${
+                plan.popular
+                  ? "border-2 border-indigo-500 bg-zinc-900/90 shadow-2xl shadow-indigo-500/15"
+                  : "border border-white/10 bg-zinc-900/60 hover:border-white/20"
+              }`}
+            >
+              {plan.popular && (
+                <span className="mb-4 self-start rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                  Most Popular
+                </span>
+              )}
 
-      <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-        {planes.map((plane, index) => (
-          <motion.div
-            key={plane.id}
-            initial={{ y: 50, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: index * 0.2, duration: 0.6 }}
-            whileHover={{ scale: 1.05 }}
-            className={`p-4 md:p-5 rounded-xl flex flex-col shadow-lg border-2 ${
-              plane.popular && plane.id > 1
-                ? "border-yellow-400 bg-gray-800"
-                : "border-gray-700 bg-gray-850"
-            } relative`}
-          >
-            {plane.popular && plane.id > 1 && (
-              <motion.div
-                className="absolute inset-0 rounded-xl border-2 border-yellow-400 pointer-events-none"
-                animate={{
-                  boxShadow: [
-                    "0 0 5px #FFD700",
-                    "0 0 20px #FFD700",
-                    "0 0 5px #FFD700",
-                  ],
-                }}
-                transition={{
-                  repeat: Infinity,
-                  duration: 2,
-                  ease: "easeInOut",
-                }}
-              />
-            )}
+              <h2 className="text-xl font-bold text-white">{plan.name}</h2>
+              <p className="mt-1.5 text-sm text-zinc-400 min-h-[40px]">
+                {plan.description}
+              </p>
 
-            {plane.popular && (
-              <div className="bg-yellow-400 text-gray-900 font-semibold px-3 py-1 rounded-full text-xs md:text-sm self-start mb-2 z-10 relative cursor-pointer">
-                POPULAR
+              <div className="my-6 flex items-baseline gap-2 border-y border-white/10 py-5">
+                <span className="text-4xl font-extrabold text-white">
+                  ${plan.price}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-xs font-medium text-amber-300">
+                  <LuCoins size={12} />
+                  {plan.credits} credits
+                </span>
               </div>
-            )}
 
-            {plane.id === 2 && (
-              <motion.div
-                className="text-3xl absolute -top-5 right-4 z-20"
-                animate={{ rotate: [0, 15, -15, 0], y: [0, -5, 0, -5] }}
-                transition={{ repeat: Infinity, duration: 2 }}
-              >
-                👑
-              </motion.div>
-            )}
-            {plane.id === 3 && (
-              <motion.div
-                className="text-3xl absolute -top-5 right-4 z-20"
-                animate={{ rotate: [0, 360], scale: [1, 1.3, 1] }}
-                transition={{ repeat: Infinity, duration: 3 }}
-              >
-                ✨
-              </motion.div>
-            )}
-
-            <h2 className="text-xl md:text-2xl font-bold mb-1 z-10 relative">
-              {plane.name}
-            </h2>
-            <p className="text-gray-400 text-sm md:text-base mb-2 z-10 relative">
-              {plane.description}
-            </p>
-
-            <div className="mb-2 z-10 relative">
-              <span className="text-2xl md:text-3xl font-bold">
-                ${plane.price}
-              </span>
-              <span className="text-gray-400 text-sm md:text-base ml-2">
-                ({plane.credits} credits)
-              </span>
-            </div>
-
-            <div className="flex-1 mb-2 overflow-y-auto max-h-36 z-10 relative">
-              <ul className="list-disc list-inside space-y-1 text-gray-300 text-xs md:text-sm">
-                {plane.features.map((feat, i) => (
-                  <li key={i}>{feat}</li>
+              <ul className="flex-1 space-y-3 mb-8 text-sm text-zinc-300">
+                {plan.features.map((feat, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <LuCheck
+                      size={16}
+                      className="mt-0.5 shrink-0 text-indigo-400"
+                    />
+                    <span>{feat}</span>
+                  </li>
                 ))}
               </ul>
-            </div>
 
-            <div className="flex flex-col gap-2 mt-auto z-10 relative">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                className="bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-lg font-semibold text-sm md:text-base cursor-pointer"
+              <button
+                onClick={() => handlePlanClick(plan.id)}
+                className={`w-full rounded-xl py-3 text-sm font-semibold transition cursor-pointer ${
+                  plan.popular
+                    ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/25 hover:brightness-110"
+                    : "border border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10"
+                }`}
               >
-                {plane.buttons.getStarted}
-              </motion.button>
-
-              {plane.buttons.upgrade && (
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  className="bg-gray-600 hover:bg-gray-700 px-3 py-2 rounded-lg font-semibold text-sm md:text-base cursor-pointer"
-                >
-                  {plane.buttons.upgrade}
-                </motion.button>
-              )}
-            </div>
-          </motion.div>
-        ))}
-      </div>
+                {plan.cta}
+              </button>
+            </motion.div>
+          ))}
+        </div>
+      </main>
     </div>
   );
 }

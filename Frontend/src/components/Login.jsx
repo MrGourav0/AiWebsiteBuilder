@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FcGoogle } from "react-icons/fc";
+import { FaTimes } from "react-icons/fa";
+import { LuSparkles } from "react-icons/lu";
 import { auth, provider } from "../firebase.jsx";
 import { signInWithPopup } from "firebase/auth";
 import { useDispatch } from "react-redux";
@@ -41,6 +43,7 @@ function Login({ open, closelogin, setopenlogin }) {
       setLoading(false);
     }
   };
+
   return (
     <AnimatePresence>
       {open && (
@@ -48,68 +51,74 @@ function Login({ open, closelogin, setopenlogin }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="fixed inset-0 flex justify-center items-center bg-black/80 backdrop-blur-md z-50"
+          transition={{ duration: 0.25 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
           onClick={closelogin}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.8, y: 40 }}
+            initial={{ opacity: 0, scale: 0.94, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 40 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
+            exit={{ opacity: 0, scale: 0.94, y: 20 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-gray-900 text-white w-[380px] p-8 rounded-2xl shadow-2xl relative"
+            className="relative w-full max-w-md rounded-2xl border border-white/10 bg-zinc-900/95 p-7 text-white shadow-2xl"
           >
-            <h2 className="text-2xl font-bold text-center mb-6">
-              Welcome to{" "}
-              <span className="bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">
-                AI Website Builder
-              </span>
-            </h2>
+            <button
+              onClick={closelogin}
+              aria-label="Close login modal"
+              className="absolute right-4 top-4 rounded-lg p-2 text-zinc-400 hover:bg-white/10 hover:text-white transition cursor-pointer"
+            >
+              <FaTimes size={16} />
+            </button>
+
+            <div className="mb-6 text-center">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25">
+                <LuSparkles size={22} />
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight">
+                Welcome to{" "}
+                <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">
+                  AI Website Builder
+                </span>
+              </h2>
+              <p className="mt-1.5 text-sm text-zinc-400">
+                Sign in with Google to get 500 free credits and start building.
+              </p>
+            </div>
 
             <button
               disabled={loading}
-              className="w-full h-[55px] bg-white text-black rounded-xl 
-              flex items-center justify-center gap-3 
-              font-semibold shadow-md 
-              hover:shadow-lg hover:scale-[1.02] 
-              transition-all duration-200 cursor-pointer disabled:opacity-60"
+              className="w-full h-12 rounded-xl bg-white text-zinc-900 font-semibold shadow-md flex items-center justify-center gap-3 hover:bg-zinc-100 transition cursor-pointer disabled:opacity-60"
               onClick={HandleGoogleauth}
             >
-              <FcGoogle size={24} />
+              <FcGoogle size={22} />
               <span>{loading ? "Signing in..." : "Continue with Google"}</span>
             </button>
 
             {authError && (
-              <p className="mt-3 text-sm text-red-400 text-center">
+              <p className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 text-center">
                 {authError}
               </p>
             )}
 
             <button
-              className="mt-4 w-full border border-gray-600 py-2 rounded-lg hover:bg-gray-800 transition duration-200 cursor-pointer text-red-500 font-bold "
+              className="mt-3 w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-zinc-300 hover:bg-white/10 hover:text-white transition cursor-pointer"
               onClick={closelogin}
             >
               Cancel
             </button>
-            <div className="flex justify-center items-center p-[10px] ">
-              <div className="h-px flex-1 bg-white/10" />
-              <span className="text-xl tracking-wide text-zinc-500">
-                Secure Login
-              </span>
-              <div className="h-px flex-1 bg-white/10" />
-            </div>
-            <div className=" text-gray-400 font-light p-[20px]">
-              <span>By continuing you Agree</span>{" "}
-              <span className="underline cursor-pointer hover:text-gray-500">
-                Term of Service
+
+            <p className="mt-5 text-center text-xs text-zinc-500 leading-relaxed">
+              By continuing, you agree to our{" "}
+              <span className="text-zinc-300 underline underline-offset-2">
+                Terms of Service
               </span>{" "}
-              <div className="flex items-center  justify-center ">
-                <span className="underline cursor-pointer hover:text-gray-500">
-                  privacy policy
-                </span>
-              </div>
-            </div>
+              and{" "}
+              <span className="text-zinc-300 underline underline-offset-2">
+                Privacy Policy
+              </span>
+              .
+            </p>
           </motion.div>
         </motion.div>
       )}

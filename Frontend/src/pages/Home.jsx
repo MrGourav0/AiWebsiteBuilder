@@ -1,183 +1,176 @@
-import { useEffect, useState } from "react";
-import Login from "../components/Login.jsx";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { useSelector } from "react-redux";
-import { LuCoins } from "react-icons/lu";
-import { AnimatePresence, motion } from "framer-motion";
-import Profile from "../components/Profile.jsx";
 import { useNavigate } from "react-router-dom";
+import {
+  LuCode,
+  LuGlobe,
+  LuLayers,
+  LuSparkles,
+  LuWand,
+  LuZap,
+} from "react-icons/lu";
+import Login from "../components/Login.jsx";
+import Navbar from "../components/Navbar.jsx";
 
 function Home() {
-  const arr = [
-    "AI Generated Codes",
-    "Fully Responsive Website",
-    "Production  Ready WebSite",
+  const features = [
+    {
+      icon: LuWand,
+      title: "Prompt to Complete Code",
+      description:
+        "Describe your layout, palette, and sections in plain English and generate clean, single-file HTML, CSS, and JS.",
+    },
+    {
+      icon: LuCode,
+      title: "Live Split IDE & Monaco",
+      description:
+        "Preview changes instantly alongside an embedded Monaco HTML editor and iterative AI modification chat.",
+    },
+    {
+      icon: LuGlobe,
+      title: "One-Click Slug Preview",
+      description:
+        "Publish any project to a shareable preview route with responsive layout adaptation out of the box.",
+    },
   ];
 
   const [openlogin, setopenlogin] = useState(false);
-
-  const sabdata = useSelector((state) => state.user.userData);
-
-  console.log(sabdata?.email, "", sabdata?.name, "", sabdata?.avatar);
-  //here i am going to using the profile stat
-  const [openp, setprofile] = useState(false);
-  const hamarnavigate = useNavigate();
+  const userData = useSelector((state) => state.user.userData);
+  const navigate = useNavigate();
 
   return (
-    <>
-      <div className="min-h-screen w-full bg-black">
-        <div id="thisis1" className="text-white flex justify-between p-[20px]">
-          <div
-            className="text-[25px] font-medium  
-           "
+    <div className="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 relative overflow-x-hidden">
+      <div className="pointer-events-none fixed inset-0 bg-grid-subtle opacity-60" />
+      <div className="pointer-events-none fixed -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-indigo-600/20 blur-[120px]" />
+
+      <Navbar onOpenLogin={() => setopenlogin(true)} />
+
+      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-5 pt-16 pb-20">
+        <section className="text-center max-w-3xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-medium text-indigo-300 mb-6"
           >
-            AI Website Builder
-          </div>
-          <div className="flex justify-center gap-20 ">
-            <button
-              className="h-[40px] w-[100px] border border-gray-500 rounded-[10px] bg-transparent text-white cursor-pointer flex items-center justify-center"
-              onClick={() => hamarnavigate("/pricing")}
-            >
-              Pricing
-            </button>
+            <LuZap size={14} className="text-indigo-400" />
+            Powered by Groq AI & Monaco Editor
+          </motion.div>
 
-            {sabdata && (
-              <div className="relative flex items-center gap-2 px-4 py-2 rounded-full bg-black border border-orange-500 overflow-hidden cursor-pointer">
-                <motion.span
-                  animate={{ opacity: [0.3, 0.8, 0.3] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="absolute inset-0 bg-orange-500 blur-xl"
-                ></motion.span>
+          <motion.h1
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.05 }}
+            className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.1]"
+          >
+            Build Stunning Websites With{" "}
+            <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
+              AI Website Builder
+            </span>
+          </motion.h1>
 
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
-                  className="relative text-orange-400 text-2xl drop-shadow-[0_0_15px_orange]"
-                >
-                  <LuCoins />
-                </motion.div>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.12 }}
+            className="mt-5 text-base sm:text-lg text-zinc-400 leading-relaxed"
+          >
+            Describe your idea and generate a responsive, production-ready
+            website in seconds—then refine it with AI chat and live code editing.
+          </motion.p>
 
-                <span className="relative text-orange-300 font-semibold tracking-wide">
-                  Total Credits
-                </span>
-
-                <motion.span
-                  key={sabdata?.credit}
-                  initial={{ scale: 0.8 }}
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 0.5 }}
-                  className="relative font-bold text-white bg-orange-600 px-4 py-1 rounded-full shadow-lg shadow-orange-500/50"
-                >
-                  {sabdata?.credit}
-                </motion.span>
-              </div>
-            )}
-
-            {!sabdata ? (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.18 }}
+            className="mt-8 flex flex-wrap items-center justify-center gap-4"
+          >
+            {!userData ? (
               <button
                 onClick={() => setopenlogin(true)}
-                className="h-[40px] font-bold hover:bg-gray-800 transition duration-200 cursor-pointer rounded-[10px] w-[100px] bg-gray-600"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:brightness-110 transition cursor-pointer"
               >
-                Get Started
+                <LuSparkles size={17} />
+                Get Started Free
               </button>
             ) : (
-              <div className="relative">
-                <button
-                  onClick={() => setprofile(!openp)}
-                  className="relative h-[55px] w-[55px] flex items-center justify-center cursor-pointer"
-                >
-                  <span className="absolute inset-0 rounded-full border-[3px] border-red-500 animate-ringPulse pointer-events-none shadow-[0_0_15px_rgba(239,68,68,0.6)]"></span>
-
-                  <img
-                    className="h-[40px] w-[40px] rounded-full object-cover border-2 border-white z-10"
-                    src={
-                      sabdata?.avatar ||
-                      `https://ui-avatars.com/api/?name=${sabdata.name}`
-                    }
-                    alt="profile"
-                  />
-                </button>
-
-                <AnimatePresence>
-                  {openp && <Profile setprofile={setprofile} />}
-                </AnimatePresence>
-              </div>
+              <button
+                onClick={() => navigate("/dashbord")}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:brightness-110 transition cursor-pointer"
+              >
+                <LuLayers size={17} />
+                Go to Dashboard
+              </button>
             )}
-          </div>
-        </div>
-        <div
-          id="thisis2"
-          className=" flex text-white flex-col justify-center items-center p-[40px] "
-        >
-          <span className="font-bold text-[45px]">
-            Build Stunning WebSite With
-          </span>
-          <p className="font-bold text-[30px] bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent ">
-            {" "}
-            AI Website Builder
-          </p>{" "}
-          <br />
-          <p className="font-light">
-            Describe Your Idea And Get Your Production Ready WebSite{" "}
-          </p>{" "}
-          <p className="font-light">With In Seconds</p> <br />
-          {!sabdata ? (
-            <button
-              onClick={() => setopenlogin(true)}
-              className="h-[40px] font-bold hover:bg-gray-800 transition duration-200 cursor-pointer rounded-[10px] w-[100px] bg-gray-600"
-            >
-              Get Started
-            </button>
-          ) : (
-            <button
-              //  abb simply Yejan Daashbord wala link set kar deham ham simply
-              className="h-[40px] font-bold hover:bg-gray-800 transition duration-200 cursor-pointer rounded-[10px] w-[100px] bg-gray-600"
-              onClick={() => hamarnavigate("/dashbord")}
-            >
-              DashBoard
-            </button>
-          )}
-        </div>
-        <div
-          id="thisis3"
-          className="flex justify-center items-center ml-[100px] grid grid-cols-3 p-[30px]"
-        >
-          {arr.map((i, k) => (
-            <div
-              key={k}
-              className="h-[160px] w-[260px] bg-gray-950 rounded-[10px]
-               flex flex-col justify-center items-center
-               text-center p-4 overflow-hidden"
-            >
-              <p className="font-medium text-amber-200 break-words">{i}</p>
 
-              <div className="text-white text-sm mt-2 break-words">
-                <p>AI Website Builder - Generate Full Animated</p>
-                <p>Responsive, Production Ready</p>
-              </div>
+            <button
+              onClick={() =>
+                userData ? navigate("/generate") : navigate("/pricing")
+              }
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-zinc-200 hover:bg-white/10 transition cursor-pointer"
+            >
+              {userData ? "New Prompt" : "View Pricing"}
+            </button>
+          </motion.div>
+        </section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.24 }}
+          className="mt-16 rounded-2xl border border-white/10 bg-zinc-900/70 p-2 backdrop-blur-xl shadow-2xl"
+        >
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <span className="h-3 w-3 rounded-full bg-red-500/80" />
+              <span className="h-3 w-3 rounded-full bg-amber-400/80" />
+              <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
             </div>
-          ))}
-        </div>{" "}
-        <hr className="text-gray-700" />
-        <div className="flex justify-center items-center p-[20px] flex-row font-light">
-          {" "}
-          <footer className="text-white">
-            &copy; {new Date().getFullYear()}{" "}
-            <span>AI Website Builder</span>
-          </footer>
-        </div>
-        <div className="">
-          {openlogin && (
-            <Login
-              open={openlogin}
-              closelogin={() => setopenlogin(false)}
-              setopenlogin={setopenlogin}
-            />
-          )}
-        </div>
-      </div>
-    </>
+            <span className="rounded-md bg-white/5 px-3 py-1 text-xs text-zinc-400 font-mono">
+              prompt → live-preview → deploy
+            </span>
+            <div className="w-10" />
+          </div>
+          <div className="grid md:grid-cols-3 gap-5 p-6">
+            {features.map((feat, idx) => {
+              const Icon = feat.icon;
+              return (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-white/10 bg-zinc-950/70 p-6 text-left hover:border-indigo-500/40 transition"
+                >
+                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/20">
+                    <Icon size={20} />
+                  </div>
+                  <h3 className="text-base font-semibold text-white mb-2">
+                    {feat.title}
+                  </h3>
+                  <p className="text-sm text-zinc-400 leading-relaxed">
+                    {feat.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </motion.section>
+      </main>
+
+      <footer className="relative z-10 border-t border-white/10 py-6 text-center text-xs text-zinc-500">
+        &copy; {new Date().getFullYear()}{" "}
+        <span className="text-zinc-300 font-medium">AI Website Builder</span> ·
+        Maintained by Gourav Verma
+      </footer>
+
+      {openlogin && (
+        <Login
+          open={openlogin}
+          closelogin={() => setopenlogin(false)}
+          setopenlogin={setopenlogin}
+        />
+      )}
+    </div>
   );
 }
-export default Home;
 
-//now i am going to desing the das
+export default Home;

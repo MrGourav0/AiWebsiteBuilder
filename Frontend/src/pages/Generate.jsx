@@ -1,179 +1,216 @@
-import React, { useState } from "react";
-import { BiSolidLeftArrowSquare } from "react-icons/bi";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import { API_URL } from "../config/api.js";
+import { LuCoins, LuSparkles, LuWand } from "react-icons/lu";
+import Navbar from "../components/Navbar.jsx";
+import { apiClient } from "../config/api.js";
+import { setUserData } from "../redux/userSlice.js";
+
+const SAMPLE_PROMPTS = [
+  "Create a modern specialty coffee shop website with menu, story, and contact form",
+  "Build a clean SaaS analytics landing page with pricing tiers and interactive FAQ",
+  "Design a developer portfolio showcasing full-stack projects, skills, and contact section",
+  "Create a boutique fitness studio website with class schedule, trainers, and membership plans",
+];
+
+const GENERATION_STAGES = [
+  "Analyzing your prompt...",
+  "Designing responsive layout & typography...",
+  "Writing HTML, CSS, and interactive JS...",
+  "Polishing mobile breakpoints...",
+  "Saving website to your workspace...",
+];
 
 function Generate() {
   const navigate = useNavigate();
-  const sabdata = useSelector((state) => state.user.userData);
+  const dispatch = useDispatch();
+  const userData = useSelector((state) => state.user.userData);
+
   const [prompt, setPrompt] = useState("");
   const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const timerRef = useRef(null);
 
-  const steps = [
-    "…thinking",
-    "Memorizing patterns...",
-    "Adding style...",
-    "Writing logic...",
-    "Adding interactive elements...",
-    "Optimizing performance...",
-    "Finalizing website...",
-  ];
-
-  const totalTime = 60;
-  const stepTime = totalTime / steps.length;
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, []);
 
   const Handlegeneratewebsite = async () => {
-    if (!prompt) return;
-    setIsGenerating(true);
-    setProgress(0);
-    setStatusMessage(steps[0]);
+    if (!prompt.trim() || isGenerating) return;
 
-    for (let i = 0; i < steps.length; i++) {
-      setStatusMessage(steps[i]);
-      const newProgress = ((i + 1) / steps.length) * 100;
-      setProgress(newProgress);
-      await new Promise((resolve) => setTimeout(resolve, stepTime * 1000));
-    }
+    setErrorMessage("");
+    setIsGenerating(true);
+    setProgress(12);
+    setStatusMessage(GENERATION_STAGES[0]);
+
+    let stageIndex = 0;
+    timerRef.current = setInterval(() => {
+      stageIndex = Math.min(stageIndex + 1, GENERATION_STAGES.length - 1);
+      setStatusMessage(GENERATION_STAGES[stageIndex]);
+      setProgress((prev) => Math.min(prev + 16, 90));
+    }, 1400);
 
     try {
-      const result = await axios.post(
-        `${API_URL}/website/generate`,
-        { prompt },
-        { withCredentials: true },
-      );
-      console.log(result);
-      setStatusMessage("Completed! Redirecting...");
+      const result = await apiClient.post("/website/generate", { prompt });
+
+      if (timerRef.current) clearInterval(timerRef.current);
+      setProgress(100);
+      setStatusMessage("Website ready! Opening editor...");
+
+      if (typeof result.data?.remainingCredit === "number" && userData) {
+        dispatch(
+          setUserData({
+            ...userData,
+            credit: result.data.remainingCredit,
+          }),
+        );
+      }
+
       setTimeout(() => {
         setIsGenerating(false);
         setProgress(0);
         setStatusMessage("");
         if (result.data?.websiteId) {
           navigate(`/editor/${result.data.websiteId}`);
+        } else {
+          navigate("/dashbord");
         }
-      }, 1500);
+      }, 600);
     } catch (error) {
-      console.log("Error generating website: " + error);
-      setStatusMessage("Error occurred!");
+      if (timerRef.current) clearInterval(timerRef.current);
+      const msg =
+        error?.response?.data?.message ||
+        "Failed to generate website. Please try again.";
+      setErrorMessage(msg);
       setIsGenerating(false);
       setProgress(0);
+      setStatusMessage("");
     }
   };
 
   return (
-    <div className="min-h-screen bg-black w-full text-white">
-      <motion.div
-        initial={{ y: -40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="w-full border-b border-white/10"
-      >
-        <div className="max-w-6xl mx-auto flex justify-between items-center px-6 py-4">
-          <div
-            className="flex items-center gap-3 cursor-pointer"
-            onClick={() => navigate("/")}
-          >
-            <BiSolidLeftArrowSquare
-              size={28}
-              className="hover:text-gray-400 transition"
-            />
-            <span className="text-lg font-semibold tracking-wide">
-              Generate.AI
-            </span>
-          </div>
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 relative overflow-x-hidden">
+      <div className="pointer-events-none fixed inset-0 bg-grid-subtle opacity-50" />
+      <div className="pointer-events-none fixed -top-36 left-1/2 -translate-x-1/2 h-96 w-[640px] rounded-full bg-violet-600/15 blur-[120px]" />
 
+      <Navbar backTo="/dashbord" backLabel="Back to Dashboard" />
+
+      <main className="relative z-10 max-w-4xl mx-auto px-5 py-14">
+        <div className="text-center mb-10">
           <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2 rounded-xl"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-300 mb-4"
           >
-            <motion.img
-              src={sabdata?.avatar}
-              alt="profile"
-              className="h-9 w-9 rounded-full object-cover"
-              animate={{ scale: [1, 1.08, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            />
-            <span className="text-sm font-medium">{sabdata?.name}</span>
+            <LuCoins size={14} className="text-amber-400" />
+            50 credits per generation
           </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white"
+          >
+            Build Websites With{" "}
+            <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">
+              Real AI Power
+            </span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.15 }}
+            className="mt-3 text-sm sm:text-base text-zinc-400 max-w-xl mx-auto"
+          >
+            Describe your website idea and let AI generate it instantly with AI
+            Website Builder.
+          </motion.p>
         </div>
-      </motion.div>
-
-      <div className="max-w-4xl mx-auto px-6 py-20 text-center">
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-4xl font-bold mb-4"
-        >
-          Build Website with
-          <span className="text-yellow-400"> Real AI Power</span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="text-gray-400 mb-10"
-        >
-          Describe your website idea and let AI generate it instantly with
-          AI Website Builder
-        </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="bg-white/5 border border-white/10 rounded-xl p-6"
+          transition={{ duration: 0.45 }}
+          className="rounded-2xl border border-white/10 bg-zinc-900/75 backdrop-blur-xl p-6 shadow-2xl"
         >
+          <label
+            htmlFor="website-prompt"
+            className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2.5"
+          >
+            Website Prompt
+          </label>
           <textarea
+            id="website-prompt"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Enter Your Prompt or Idea To Get Your Website..."
-            className="w-full h-[140px] bg-black border border-white/10 rounded-lg p-4 outline-none focus:border-yellow-400 resize-none"
+            placeholder="Describe your brand, sections, color palette, and features..."
+            className="w-full h-40 rounded-xl border border-white/10 bg-zinc-950 p-4 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-indigo-500 transition resize-none"
           />
 
-          <motion.button
-            whileHover={{
-              scale: 1.05,
-              boxShadow: "0px 0px 20px rgba(255,215,0,0.4)",
-            }}
-            whileTap={{ scale: 0.95 }}
-            className="mt-6 px-8 py-3 bg-gray-900 text-white rounded-lg cursor-pointer font-bold relative overflow-hidden"
-            onClick={Handlegeneratewebsite}
-            disabled={isGenerating}
-          >
-            {isGenerating ? "Generating..." : "Generate Website"}
-          </motion.button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {SAMPLE_PROMPTS.map((sample, idx) => (
+              <button
+                key={idx}
+                type="button"
+                disabled={isGenerating}
+                onClick={() => setPrompt(sample)}
+                className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-300 hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-white transition cursor-pointer disabled:opacity-50 text-left"
+              >
+                <LuWand className="inline mr-1.5 text-indigo-400" size={12} />
+                {sample.slice(0, 48)}...
+              </button>
+            ))}
+          </div>
 
-          {isGenerating && (
-            <div className="mt-4 mb-2 text-center text-white font-medium">
-              {statusMessage}
+          {errorMessage && (
+            <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">
+              {errorMessage}
             </div>
           )}
 
-          {isGenerating && (
-            <div className="mt-2 w-full h-3 bg-white/20 rounded-full overflow-hidden">
-              <motion.div
-                className="h-3 rounded-full bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-600"
-                initial={{ width: 0 }}
-                animate={{ width: `${progress}%` }}
-                transition={{ ease: "easeInOut", duration: 0.5 }}
-              />
-            </div>
-          )}
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <span className="text-xs text-zinc-400">
+              Generates a responsive single-file HTML/CSS/JS site with live
+              preview.
+            </span>
+
+            <button
+              onClick={Handlegeneratewebsite}
+              disabled={isGenerating || !prompt.trim()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:brightness-110 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <LuSparkles size={17} />
+              {isGenerating ? "Generating..." : "Generate Website"}
+            </button>
+          </div>
 
           {isGenerating && (
-            <div className="mt-1 text-xs text-white/60">
-              Estimated time: {Math.ceil(((100 - progress) / 100) * totalTime)}{" "}
-              sec
+            <div className="mt-6 border-t border-white/10 pt-5">
+              <div className="flex items-center justify-between text-xs text-zinc-300 mb-2">
+                <span>{statusMessage}</span>
+                <span className="tabular-nums text-indigo-300 font-semibold">
+                  {Math.round(progress)}%
+                </span>
+              </div>
+              <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <motion.div
+                  className="h-2.5 rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progress}%` }}
+                  transition={{ ease: "easeInOut", duration: 0.4 }}
+                />
+              </div>
             </div>
           )}
         </motion.div>
-      </div>
+      </main>
     </div>
   );
 }
